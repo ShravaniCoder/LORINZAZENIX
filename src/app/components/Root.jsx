@@ -4,6 +4,7 @@ import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import { X, Phone, Mail } from "lucide-react";
 import { CustomCursor } from "./CustomCursor";
+import SEO from "./SEO";
 
 const C = { dark: "#1E3A56", secondary: "#2D4A6A", accent: "#7FA0C4", support: "#B0C4DA", light: "#E0E1DD" };
 const sora = { fontFamily: "'Sora', sans-serif" };
@@ -89,8 +90,9 @@ export function Root() {
   return (
     <div style={{ backgroundColor: C.dark, minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <CustomCursor />
-      <Navigation />
+       <Navigation />
       <main style={isAboutPage ? undefined : { flex: 1 }}>
+        <SEO />
         <Outlet />
       </main>
       <Footer />

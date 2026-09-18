@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Logo from "../../assets/finalLogo.png";
 
-const MotionLink = motion(Link);
+const MotionLink = motion.create(Link);
 
 const C = { dark: "#0D1B2A", secondary: "#1B263B", accent: "#415A77", support: "#778DA9", light: "#E0E1DD" };
 const sora = { fontFamily: "'Sora', sans-serif" };
@@ -36,7 +36,9 @@ export function Navigation() {
     { label: "Home", to: "/" },
     { label: "About Us", to: "/about" },
     { label: "Services", to: "/services" },
-    { label: "Contact Us", to: "/contact" },
+      { label: "Blogs", to: "/blogs" },
+    { label: "Contact Us", to: "/contact" }
+  
   ];
 
   const menuVariants = {

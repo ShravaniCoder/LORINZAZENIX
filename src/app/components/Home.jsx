@@ -1,28 +1,30 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link } from "react-router";
 import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
 import {
   Search, Target, Rocket, Palette, Code2, Megaphone, Monitor, Star, ChevronRight,
   MonitorSmartphone,
-  Globe,
+  Globe, ArrowRight,
   Lightbulb,
 } from "lucide-react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { Counter } from "./Counter";
-import officeSpace from "../../images/Office space.png";
-import brandingImage from "../../images/Branding new.png";
-import uiuxImage from "../../images/UI UX new.png";
-import seoImage from "../../images/SEO new.png";
-import socialImage from "../../images/Social media new.png";
-import webDevImage from "../../images/WEB DEV new.png";
-import strategyImage from "../../images/Strategy new.png";
-import Img1 from "../../images/P4.png";
-import Img2 from "../../images/P2.png";
-import Img3 from "../../images/P3.png";
-import Img4 from "../../images/P5.png";
-import Img5 from "../../images/P1.png";
-import Img6 from "../../images/P6.png";
-import Img7 from "../../images/P7.png";
+import officeSpaceDesktop from "../../images/Office space.webp";
+import officeSpaceMobile from "../../images/mobile.webp";
+import brandingImage from "../../images/Branding new.webp";
+import uiuxImage from "../../images/UI UX new.webp";
+import seoImage from "../../images/SEO new.webp";
+import socialImage from "../../images/Social media new.webp";
+import webDevImage from "../../images/WEB DEV new.webp";
+import strategyImage from "../../images/Strategy new.webp";
+import Img1 from "../../images/P4.webp";
+import Img2 from "../../images/P2.webp";
+import Img3 from "../../images/P3.webp";
+import Img4 from "../../images/P5.webp";
+import Img5 from "../../images/P1.webp";
+import Img6 from "../../images/P6.webp";
+import Img7 from "../../images/P7.webp";
+import ctaBackground from "../../images/Image.webp"
 
 
 const serviceImages = {
@@ -34,9 +36,15 @@ const serviceImages = {
   strategy: strategyImage
 };
 
-const MotionLink = motion(Link);
+const MotionLink = motion.create(Link);
 
-const C = { dark: "#0D1B2A", secondary: "#1B263B", accent: "#415A77", support: "#778DA9", light: "#E0E1DD", blue: "#151922" };
+const C = {
+  dark: "#0D1B2A",
+  secondary: "#1B263B",
+  accent: "#4E739A",
+  support: "#C5D2E2",
+  light: "#FFFFFF",
+};
 
 const sora = { fontFamily: "'Sora', sans-serif" };
 
@@ -62,14 +70,14 @@ function SectionTag({ children }) {
 
 /* ─── portfolio items ─── */
 const portfolio = [
-  {   bg: C.secondary, img: Img1 },
-  {   bg: "#101D2C", img: Img2 },
-  {  bg: "#1B263B", img: Img3 },
-  {  bg: "#101D2C", img: Img4 },
-  {  bg: "#1B263B", img: Img7 },
-  {  bg: C.secondary, img: Img5 },
-  {  bg: "#1B263B", img: Img6 },
- 
+  { bg: C.secondary, img: Img1 },
+  { bg: "#101D2C", img: Img2 },
+  { bg: "#1B263B", img: Img3 },
+  { bg: "#101D2C", img: Img4 },
+  { bg: "#1B263B", img: Img7 },
+  { bg: C.secondary, img: Img5 },
+  { bg: "#1B263B", img: Img6 },
+
 ];
 
 /* ─── testimonials ─── */
@@ -134,9 +142,24 @@ export function Home() {
   const [activeService, setActiveService] = useState(0);
   const { scrollY } = useScroll();
   const bgY = useTransform(scrollY, [0, 800], [0, 160]);
-  const textY = useTransform(scrollY, [0, 800], [0, 60]);
-  const bgYImage = useTransform(scrollY, [0, 800], [0, 80]);
+
   const [activeImage, setActiveImage] = useState(null);
+
+  const heroRef = useRef(null);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  const bgYImage = useTransform(smoothProgress, [0, 1], ["-8%", "8%"]);
+  const textY = useTransform(smoothProgress, [0, 1], ["0%", "15%"]);
 
   // Parallax tilt motion values
   const mouseX = useMotionValue(250);
@@ -147,6 +170,14 @@ export function Home() {
   // Parallax tilt transforms: subtle 2 degrees
   const tiltX = useSpring(useTransform(mouseY, [0, 460], [2, -2]), springConfig);
   const tiltY = useSpring(useTransform(mouseX, [0, 500], [-2, 2]), springConfig);
+
+  const scrollToNextSection = () => {
+    const heroHeight = heroRef.current?.offsetHeight || window.innerHeight;
+    window.scrollTo({
+      top: heroHeight,
+      behavior: "smooth",
+    });
+  };
 
   const handlePanelMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -240,7 +271,9 @@ export function Home() {
       {/* ══════════════════════════════════════════
           SECTION 1 — HERO  (WokWok: full-screen dark, center text)
       ══════════════════════════════════════════ */}
+
       <section
+        ref={heroRef}
         style={{
           position: "relative",
           minHeight: "100vh",
@@ -251,194 +284,72 @@ export function Home() {
           overflow: "hidden",
           textAlign: "center",
           padding: "120px 24px 100px",
-          backgroundColor: "#070B13", // Luxury dark deep blue-black base
+          backgroundColor: "#070B13",
         }}
       >
-        {/* Dedicated Background Image Layer */}
-        <motion.div
+        {/* Dedicated Background Image Layer — oversized to prevent edge gaps from parallax translation */}
+        <div
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage: `url(${officeSpace})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-            y: bgYImage,
             zIndex: 0,
-            filter: "brightness(0.37) contrast(0.98)",
             pointerEvents: "none",
           }}
-        />
+        >
+          <picture>
+            <source
+              media="(max-width:768px)"
+              srcSet={officeSpaceMobile}
+            />
 
-        {/* Navy Overlay & Radial Vignette Layer */}
+            <img
+              src={officeSpaceDesktop}
+              alt=""
+              width={1600}
+              height={900}
+              fetchPriority="high"
+              loading="eager"
+              decoding="async"
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: "center",
+                filter: "brightness(0.5) contrast(1.05)",
+              }}
+            />
+          </picture>
+        </div>
+
+        {/* Navy Overlay & Radial Vignette Layer — combines the previous vignette
+            with a soft, static color wash so we no longer need separate blurred
+            "glow orb" elements to add depth. This is a single flat gradient,
+            no blur filter, no animation, so it's effectively free to paint. */}
         <div
           style={{
             position: "absolute",
             inset: 0,
             background: `
-              radial-gradient(circle at 50% 50%, rgba(3, 12, 35, 0.10) 0%, rgba(1, 8, 24, 0.65) 100%),
-              linear-gradient(180deg, rgba(2, 10, 28, 0.60) 0%, rgba(3, 12, 35, 0.65) 50%, rgba(1, 8, 24, 0.70) 100%)
+              radial-gradient(circle at 50% 45%, rgba(65, 90, 119, 0.16) 0%, rgba(3, 12, 35, 0.10) 45%, rgba(1, 8, 24, 0.55) 100%),
+              linear-gradient(180deg, rgba(2, 10, 28, 0.55) 0%, rgba(3, 12, 35, 0.50) 50%, rgba(1, 8, 24, 0.45) 100%)
             `,
             zIndex: 1,
             pointerEvents: "none",
           }}
         />
 
-        {/* Volumetric background depth layers */}
-
-        {/* Blurred glowing orb 1 (Cyan/Blue) */}
-        <motion.div
-          style={{
-            position: "absolute",
-            top: "8%",
-            right: "12%",
-            width: "550px",
-            height: "550px",
-            borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(65, 90, 119, 0.22) 0%, rgba(13, 27, 42, 0) 70%)",
-            filter: "blur(110px)",
-            zIndex: 1,
-            y: bgY,
-            pointerEvents: "none",
-          }}
-          animate={{
-            scale: [1, 1.05, 1],
-            opacity: [0.8, 0.95, 0.8],
-          }}
-          transition={{
-            duration: 12,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-
-        {/* Blurred glowing orb 2 (Luxury Gold) */}
-        <motion.div
-          style={{
-            position: "absolute",
-            bottom: "12%",
-            left: "8%",
-            width: "600px",
-            height: "600px",
-            borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(212, 175, 55, 0.12) 0%, rgba(13, 27, 42, 0) 70%)",
-            filter: "blur(130px)",
-            zIndex: 1,
-            y: bgY,
-            pointerEvents: "none",
-          }}
-          animate={{
-            scale: [1, 1.08, 1],
-            opacity: [0.75, 0.9, 0.75],
-          }}
-          transition={{
-            duration: 15,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 2.5,
-          }}
-        />
-
-        {/* Volumetric light focal glow right behind the headline */}
-        <div
-          style={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: "750px",
-            height: "450px",
-            borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(65, 90, 119, 0.14) 0%, rgba(13, 27, 42, 0) 65%)",
-            filter: "blur(90px)",
-            zIndex: 1,
-            pointerEvents: "none",
-          }}
-        />
-
-        {/* Glassmorphic layered depth shapes (Subtle luxury blurred forms) */}
-        <motion.div
-          style={{
-            position: "absolute",
-            top: "18%",
-            left: "14%",
-            width: "220px",
-            height: "220px",
-            borderRadius: "40px",
-            background: "rgba(255, 255, 255, 0.012)",
-            border: "1px solid rgba(255, 255, 255, 0.025)",
-            backdropFilter: "blur(8px)",
-            zIndex: 1,
-            rotate: 45,
-            y: bgY,
-            pointerEvents: "none",
-          }}
-          animate={{
-            rotate: [45, 55, 45],
-          }}
-          transition={{
-            duration: 25,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-        />
-
-        <motion.div
-          style={{
-            position: "absolute",
-            bottom: "22%",
-            right: "10%",
-            width: "160px",
-            height: "160px",
-            borderRadius: "50%",
-            background: "rgba(65, 90, 119, 0.015)",
-            border: "1px solid rgba(65, 90, 119, 0.035)",
-            backdropFilter: "blur(12px)",
-            zIndex: 1,
-            y: bgY,
-            pointerEvents: "none",
-          }}
-          animate={{
-            y: [0, -12, 0],
-          }}
-          transition={{
-            duration: 18,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-
-        {/* Hero Image Layer (visible over animations, fading into background) */}
-      <motion.div
-  role="img"
-  aria-label="Hero background — Digital marketing agency in Mulund — LorinzaZenix"
-  style={{
-    position: "absolute",
-    inset: 0,
-    backgroundImage: `url(${officeSpace})`,
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    opacity: 0.22,
-    zIndex: 2,
-    pointerEvents: "none",
-    mixBlendMode: "lighten",
-    maskImage: "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 80%)",
-    WebkitMaskImage: "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 80%)",
-  }}
-/>
-
         {/* Hero Content */}
-       <motion.div
-  style={{
-    position: "relative",
-    zIndex: 3,
-    maxWidth: "1400px",
-    y: textY,
-    textAlign: "center",  // ← add this
-    margin: "0 auto",     // ← add this
-    width: "100%",        // ← add this
-  }}
->
+        <motion.div
+          style={{
+            position: "relative",
+            zIndex: 3,
+            maxWidth: "1400px",
+            y: textY,
+            textAlign: "center",
+            margin: "0 auto",
+            width: "100%",
+          }}
+        >
           {/* Top tagline / Consultation request */}
           <motion.p
             style={{
@@ -457,63 +368,38 @@ export function Home() {
             LORINZAZENIX
           </motion.p>
 
-          {/* Headline (Word-by-word reveal) */}
-       <h1
-  className="font-playfair"
-  style={{
-    color: C.light,
-    ...sora,
-    fontSize: "clamp(2rem, 3.2vw, 2.6rem)",
-    fontWeight: 700,
-    lineHeight: 1.1,
-    letterSpacing: "-0.03em",
-    textTransform: "uppercase",
-    marginBottom: "10px",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",  // ← add this
-    textAlign: "center",       // ← add this
-    gap: "0.15em",
-    width: "100%",             // ← add this so it fills the container
-  }}
->
-  {["From the first brief to the final delivery", "full ownership, every time.",].map((line, lineIndex) => (
-    <div key={lineIndex} style={{ display: "flex", gap: "0.22em", flexWrap: "wrap" }}>
-      {line.split(" ").map((word, idx) => (
-        <span
-          key={idx}
-          style={{
-            display: "inline-block",
-            overflow: "hidden",
-            paddingBottom: "0.05em",
-          }}
-        >
-          <motion.span
-            style={{ display: "inline-block" }}
-            initial={{ y: "100%", opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{
-              duration: 1,
-              delay: (lineIndex * 3 + idx) * 0.05,
-              ease: [0.16, 1, 0.3, 1],
+          {/* Headline — single fade + slide-up reveal instead of animating
+              every individual word (which previously created 10+ separate
+              animated elements running on mount). */}
+          <motion.h1
+            className="font-playfair"
+            style={{
+              color: C.light,
+              ...sora,
+              fontSize:
+                window.innerWidth < 768
+                  ? "1.8rem"
+                  : "clamp(2rem,3.2vw,2.6rem)",
+              fontWeight: 700,
+              lineHeight: 1.1,
+              letterSpacing: "-0.03em",
+              textTransform: "uppercase",
+              marginBottom: "10px",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              textAlign: "center",
+              gap: "0.15em",
+              width: "100%",
             }}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           >
-            {word}
-          </motion.span>
-        </span>
-      ))}
-    </div>
-  ))}
-
-  <motion.span
-    initial={{ scale: 0, opacity: 0 }}
-    animate={{ scale: 1, opacity: 1 }}
-    transition={{ duration: 0.4, delay: 0.8 }}
-  >
-  
-  </motion.span>
-</h1>
+            <span>From the first brief to the final delivery</span>
+            <span>full ownership, every time.</span>
+          </motion.h1>
 
           {/* Subheadline (Fade-in after headline completion) */}
           <motion.p
@@ -529,11 +415,11 @@ export function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{
               duration: 0.6,
-              delay: 0.85, // after headline animation mostly completes
+              delay: 0.5,
               ease: "easeOut",
             }}
           >
-         One team, one direction, built around what your business actually needs.
+            One team, one direction, built around what your business actually needs.
           </motion.p>
 
           {/* CTA Buttons */}
@@ -548,12 +434,10 @@ export function Home() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{
               duration: 0.7,
-              delay: 1.15,
+              delay: 0.7,
               ease: [0.16, 1, 0.3, 1],
             }}
           >
-         
-
             {/* Secondary Button */}
             <MotionLink
               to="/services"
@@ -579,13 +463,14 @@ export function Home() {
               }}
               transition={{ duration: 0.2 }}
             >
-             SEE OUR WORK
+              SEE OUR WORK
             </MotionLink>
           </motion.div>
         </motion.div>
 
-        {/* Scroll Indicator */}
+        {/* Scroll Indicator — clickable, smooth-scrolls to next section */}
         <motion.div
+          onClick={scrollToNextSection}
           style={{
             position: "absolute",
             bottom: "36px",
@@ -596,11 +481,12 @@ export function Home() {
             flexDirection: "column",
             alignItems: "center",
             gap: "6px",
-            pointerEvents: "none",
+            cursor: "pointer",
           }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.4, duration: 0.8 }}
+          transition={{ delay: 1, duration: 0.8 }}
+          whileHover={{ opacity: 0.7 }}
         >
           <div
             style={{
@@ -626,11 +512,11 @@ export function Home() {
           SECTION 4 — INVESTMENT STATEMENT  (WokWok: light bg, large bold text)
       ══════════════════════════════════════════ */}
       <motion.section
-       className="light-section"
-  style={{
-    backgroundColor: C.light,
-    padding: "100px 32px 80px",
-  }}
+        className="light-section"
+        style={{
+          backgroundColor: C.light,
+          padding: "100px 32px 80px",
+        }}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, margin: "-100px" }}
@@ -646,19 +532,19 @@ export function Home() {
           }}
             variants={headingVariants}
           >
-           WE BUILD WHAT LASTS.
+            WE BUILD WHAT LASTS.
           </motion.h2>
           <motion.p style={{
             ...sora,
             color: C.dark,
             fontSize: "clamp(1.8rem, 4.2vw, 2.2rem)",
             fontWeight: 400, lineHeight: 1.15,
-            textTransform: " ", letterSpacing: "-0.02em",
+            letterSpacing: "-0.02em",
             marginBottom: 24,
           }}
             variants={subheadingVariants}
           >
-           Strategy first, Design always.
+            Strategy first, Design always.
           </motion.p>
           <motion.p className="font-roboto" style={{
             color: C.accent, fontSize: 20.5, lineHeight: 1.85,
@@ -695,13 +581,13 @@ export function Home() {
               }}
               variants={headingVariants}
             >
-             SIX DISCIPLINES. ONE DIRECTION
+              SIX DISCIPLINES. ONE DIRECTION
               <AccentDot />
             </motion.h2>
             <motion.p style={{ color: C.support, fontSize: 14.5, lineHeight: 1.8, maxWidth: 600, margin: "0 auto" }}
               variants={paragraphVariants}
             >
-            Everything your brand needs, under one roof.
+              Everything your brand needs, under one roof.
             </motion.p>
           </div>
 
@@ -818,7 +704,12 @@ export function Home() {
                 onMouseLeave={handlePanelMouseLeave}
                 style={{
                   height: "clamp(200px, 35vw, 460px)",
-                  backgroundColor: "rgba(13, 27, 42, 0.4)",
+                  // Was rgba(13,27,42,0.4) + backdropFilter blur(12px). The blur
+                  // was expensive (especially on Safari) for very little visual
+                  // payoff since the image fills the panel anyway. Using a solid,
+                  // slightly opaque background instead keeps the look without
+                  // the compositing cost.
+                  backgroundColor: "#0F1D2E",
                   border: "1px solid rgba(212, 175, 55, 0.22)", // Thin gold accent border
                   borderRadius: "28px",
                   display: "flex",
@@ -827,7 +718,6 @@ export function Home() {
                   position: "relative",
                   overflow: "hidden",
                   boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.55)", // Soft shadow
-                  backdropFilter: "blur(12px)",
                   perspective: "1000px",
                   willChange: "transform",
                 }}
@@ -960,202 +850,6 @@ export function Home() {
         </div>
       </motion.section>
 
-
-
-
-
-      {/* ══════════════════════════════════════════
-          SECTION 5 — PORTFOLIO GRID  (WokWok: colored tiles, mixed sizes)
-      ══════════════════════════════════════════ */}
-      <motion.section
-        style={{ backgroundColor: C.secondary, padding: "0 32px 80px" }}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={containerVariants}
-      >
-        <div style={{ maxWidth: 1240, margin: "0 auto" }}>
-        {/* Row 1 — 4 cols on desktop, collapses to 2 cols on tablet, 1 on mobile */}
-<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" style={{ gap: 4, marginBottom: 4 }}>
-  {portfolio.slice(0, 4).map((p, i) => (
-    <motion.div key={i} style={{
-      position: "relative", overflow: "hidden",
-      backgroundColor: p.bg, cursor: "pointer",
-      aspectRatio: "4/3",
-      willChange: "transform, opacity",
-    }}
-      variants={cardVariants}
-      onClick={() => setActiveImage(p)}
-      onMouseEnter={e => { const img = e.currentTarget.querySelector("img"); if (img) img.style.transform = "scale(1.05)"; }}
-      onMouseLeave={e => { const img = e.currentTarget.querySelector("img"); if (img) img.style.transform = "scale(1)"; }}
-    >
-      <ImageWithFallback
-        src={p.img}
-        alt={p.title}
-        style={{
-          opacity: 0.85,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          display: "block",
-          transition: "transform 0.4s ease, opacity 0.4s ease",
-        }}
-      />
-      <div style={{
-        position: "absolute", inset: 0,
-        background: "linear-gradient(0deg, rgba(13, 27, 42, 0.5) 0%, rgba(13, 27, 42, 0.1) 40%, transparent 70%)",
-        display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "18px",
-      }}>
-        <span style={{ color: C.support, fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" }}>{p.cat}</span>
-        <span style={{ ...sora, color: C.light, fontSize: 13.5, fontWeight: 700, marginTop: 4 }}>{p.title}</span>
-      </div>
-    </motion.div>
-  ))}
-</div>
-
-{/* Row 2 — 3 cols on desktop, 2 on tablet, 1 on mobile */}
-<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" style={{ gap: 4 }}>
-  {portfolio.slice(4, 7).map((p, i) => (
-    <motion.div key={i} style={{
-      position: "relative", overflow: "hidden",
-      backgroundColor: p.bg, cursor: "pointer",
-      aspectRatio: "4/3",
-      willChange: "transform, opacity",
-    }}
-      variants={cardVariants}
-      onClick={() => setActiveImage(p)}
-      onMouseEnter={e => { const img = e.currentTarget.querySelector("img"); if (img) img.style.transform = "scale(1.05)"; }}
-      onMouseLeave={e => { const img = e.currentTarget.querySelector("img"); if (img) img.style.transform = "scale(1)"; }}
-    >
-      <ImageWithFallback
-        src={p.img}
-        alt={p.title}
-        style={{
-          opacity: 0.85,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          display: "block",
-          transition: "transform 0.4s ease, opacity 0.4s ease",
-        }}
-      />
-      <div style={{
-        position: "absolute", inset: 0,
-        background: "linear-gradient(0deg, rgba(13, 27, 42, 0.5) 0%, rgba(13, 27, 42, 0.1) 40%, transparent 70%)",
-        display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "22px",
-      }}>
-        <span style={{ color: C.support, fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" }}>{p.cat}</span>
-        <span style={{ ...sora, color: C.light, fontSize: 14.5, fontWeight: 700, marginTop: 4 }}>{p.title}</span>
-      </div>
-    </motion.div>
-  ))}
-</div>
-
-<AnimatePresence>
-  {activeImage && (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onClick={() => setActiveImage(null)}
-      style={{
-        position: "fixed", inset: 0, zIndex: 1000,
-        backgroundColor: "rgba(13, 27, 42, 0.92)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        cursor: "zoom-out",
-      }}
-      className="px-4 sm:px-6"
-    >
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.9, opacity: 0 }}
-        transition={{ duration: 0.25 }}
-        style={{ position: "relative" }}
-        className="max-w-[92vw] sm:max-w-[90vw] max-h-[80vh]"
-        onClick={e => e.stopPropagation()}
-      >
-        {/* Close button — top right corner of the image */}
-        <button
-          onClick={() => setActiveImage(null)}
-          style={{
-            position: "absolute",
-            top: 12,
-            right: 12,
-            width: 36,
-            height: 36,
-            borderRadius: "50%",
-            background: "rgba(13, 27, 42, 0.7)",
-            border: "1px solid rgba(255,255,255,0.3)",
-            color: "#fff",
-            fontSize: 20,
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1001,
-            lineHeight: 1,
-          }}
-          aria-label="Close"
-        >
-          ×
-        </button>
-
-        <ImageWithFallback
-          src={activeImage.img}
-          alt={activeImage.title}
-          style={{
-            maxWidth: "92vw",
-            maxHeight: "75vh",
-            objectFit: "contain",
-            display: "block",
-          }}
-          className="sm:!max-w-[90vw] sm:!max-h-[80vh]"
-        />
-
-        <div style={{ marginTop: 12, textAlign: "center" }}>
-          <span style={{ color: C.support, fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" }}>
-            {activeImage.cat}
-          </span>
-          <div style={{ ...sora, color: C.light, fontSize: 16, fontWeight: 700, marginTop: 4 }}>
-            {activeImage.title}
-          </div>
-        </div>
-      </motion.div>
-    </motion.div>
-  )}
-</AnimatePresence>
-          {/* LOAD MORE */}
-          <div style={{ textAlign: "center", paddingTop: 44 }}>
-            <MotionLink to="/services" style={{
-              ...sora,
-              display: "inline-block",
-              color: C.accent, fontSize: 11.5, fontWeight: 700,
-              letterSpacing: "0.15em", textTransform: "uppercase",
-              textDecoration: "none",
-              borderBottom: `2px solid ${C.accent}`, paddingBottom: 3,
-              transition: "color 0.2s ease, border-color 0.2s ease, transform 0.2s ease",
-            }}
-              variants={buttonVariants}
-              whileHover={{
-                color: C.light,
-                borderColor: C.light,
-                scale: 1.03
-              }}
-            >
-              LOAD MORE
-            </MotionLink>
-          </div>
-        </div>
-      </motion.section>
-
-
-
-      {/* ══════════════════════════════════════════
-          SECTION 7 — "WHAT ARE YOU WAITING FOR?"  (WokWok: dark bg, center text, 5 circles)
-      ══════════════════════════════════════════ */}
       <motion.section
         style={{ position: "relative", overflow: "hidden", backgroundColor: C.secondary }}
         initial="hidden"
@@ -1164,13 +858,24 @@ export function Home() {
         variants={containerVariants}
       >
         <div style={{ position: "absolute", inset: 0 }}>
-          <ImageWithFallback
-            src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1920&q=80"
-            alt="Tech background"
-            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          <img
+            src={ctaBackground}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center",
+              zIndex: 0,
+            }}
           />
           <div style={{ position: "absolute", inset: 0, backgroundColor: "rgba(13,27,42,0.92)" }} />
         </div>
+
         <div style={{ position: "relative", zIndex: 1, maxWidth: 1240, margin: "0 auto", padding: "100px 32px 0" }}>
 
           {/* Headline */}
@@ -1191,12 +896,11 @@ export function Home() {
 
           {/* Description */}
           <div style={{ maxWidth: 640, margin: "0 auto 40px", textAlign: "center" }}>
-            <motion.p style={{ color: C.support, fontSize: 16.5,  fontWeight: 700, lineHeight: 1.8, marginBottom: 12 }}
+            <motion.p style={{ color: C.support, fontSize: 16.5, fontWeight: 700, lineHeight: 1.8, marginBottom: 12 }}
               variants={paragraphVariants}
             >
               Every day without direction is a day someone else moves ahead. We help you close that gap.
             </motion.p>
-          
           </div>
 
           {/* 5 circular icons */}
@@ -1206,7 +910,6 @@ export function Home() {
           >
             {[
               { Icon: Star, label: "100% SATISFACTION GUARANTEED" },
-         
               { Icon: Palette, label: "CUSTOM DIGITAL SOLUTIONS" },
               { Icon: Code2, label: "PRICING TRANSPARENCY" },
               { Icon: Megaphone, label: "BUILT TO LAST, NOT JUST LAUNCH" },
@@ -1272,7 +975,30 @@ export function Home() {
         </div>
       </motion.section>
 
-
+      <motion.section
+        style={{ backgroundColor: C.secondary, padding: "110px 32px", textAlign: "center" }}
+        initial="hidden" whileInView="visible"
+        viewport={{ once: true, margin: "-100px" }}
+        variants={containerVariants}
+      >
+        <div style={{ maxWidth: 700, margin: "0 auto" }}>
+          <motion.div variants={subheadingVariants}><SectionTag>THIS IS WHERE YOUR BRAND'S NEXT CHAPTER BEGINS.</SectionTag></motion.div>
+          <motion.h2 style={{
+            ...sora, color: C.light, fontSize: "clamp(1.8rem,3vw,1.8rem)", fontWeight: 700,
+            textTransform: "uppercase", letterSpacing: "-0.02em", lineHeight: 1.15, marginBottom: 20,
+          }} variants={headingVariants}>
+            Tell us where you want to go, we'll help you get there<span style={{ color: C.accent }}>.</span>
+          </motion.h2>
+          <MotionLink to="/contact" style={{
+            ...sora, display: "inline-flex", alignItems: "center", gap: 10,
+            backgroundColor: C.accent, color: C.light, padding: "15px 40px", borderRadius: 0,
+            textDecoration: "none", fontSize: 11.5, fontWeight: 700,
+            letterSpacing: "0.1em", textTransform: "uppercase", border: `1.5px solid ${C.accent}`,
+          }} variants={buttonVariants} whileHover={{ scale: 1.03, backgroundColor: "transparent", borderColor: C.light }} transition={{ duration: 0.2 }}>
+            LET'S GET STARTED <ArrowRight size={14} />
+          </MotionLink>
+        </div>
+      </motion.section>
 
       {/* ══════════════════════════════════════════
           SECTION 9 — TESTIMONIALS

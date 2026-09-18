@@ -129,11 +129,11 @@ export function PageHero({ eyebrow, title, description, image, alt }) {
           style={{
             ...sora,
             color: C.light,
-            fontSize: "clamp(2.2rem, 5.6vw, 3.6rem)",
+            fontSize: "clamp(1.6rem, 4.3vw, 2.2rem)",
             fontWeight: 700,
             textTransform: "uppercase",
             letterSpacing: "-0.03em",
-            lineHeight: 1.08,
+            lineHeight: 1.02,
             marginBottom: 24,
           }}
           variants={headingVariants}

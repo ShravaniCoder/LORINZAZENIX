@@ -266,7 +266,7 @@
   pointer-events: none;
   z-index: 99998;
   transform: translate(-50%, -50%);
-  animation: cursor-ripple 0.4s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+  animation: cursor-ripple 0.4s cubic-bezier(0.1, 0.8, 0.3, 1) forward;
 }
 
 /* ── LIGHT THEME DYNAMIC OVERRIDES ── */

@@ -5,8 +5,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { Counter } from "./Counter";
 import { PageHero } from "./PageHero";
+import Hero from "../../images/Ahero.webp"
 
-const MotionLink = motion(Link);
+const MotionLink = motion.create(Link);
 
 const C = { dark: "#1E3A56", secondary: "#2D4A6A", accent: "#7FA0C4", support: "#B0C4DA", light: "#E0E1DD" };
 const sora = { fontFamily: "'Sora', sans-serif" };
@@ -109,7 +110,7 @@ export function About() {
         eyebrow="WHO WE ARE"
         title="BEYOND GROWTH INTO GREATNESS"
         description="We build for what comes after launch."
-        image="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1920&q=80"
+        image={Hero}
         alt="Creative workspace with strategy notes and digital design tools"
       />
 

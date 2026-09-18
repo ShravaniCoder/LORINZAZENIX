@@ -11,11 +11,12 @@ import Branding from "../../images/branding.webp";
 import UIUX from "../../images/website.webp";
 import SEO from "../../images/seo.webp";
 import Media from "../../images/social-media.webp";
-import Website from "../../images/websiteI.jpg"
+import Website from "../../images/websiteI1.webp";
+
+const MotionLink = motion.create(Link);
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
-const MotionLink = motion(Link);
 
 const C = { dark: "#1E3A56", secondary: "#2D4A6A", accent: "#7FA0C4", support: "#B0C4DA", light: "#E0E1DD" };
 const sora = { fontFamily: "'Sora', sans-serif" };
@@ -386,7 +387,7 @@ export function Services() {
             textDecoration: "none", fontSize: 11.5, fontWeight: 700,
             letterSpacing: "0.1em", textTransform: "uppercase", border: `1.5px solid ${C.accent}`,
           }} variants={buttonVariants} whileHover={{ scale: 1.03, backgroundColor: "transparent", borderColor: C.light }} transition={{ duration: 0.2 }}>
-            GET A FREE CONSULTATION <ArrowRight size={14} />
+            START THE CONVERSATION <ArrowRight size={14} />
           </MotionLink>
         </div>
       </motion.section>

@@ -70,16 +70,17 @@ export function Footer() {
               </p>
               <div style={{ display: "flex", gap: 10 }}>
                 {[
-                  { Icon: Facebook, href: "https://www.facebook.com/profile.php?id=61590538412946" },
-                  { Icon: Instagram, href: "https://www.instagram.com/lorinzazenix_digital.agency?igsh=MWFpdnIxdGY0MXpjOA==" },
-                  { Icon: RiTwitterXLine, href: "https://x.com/lorinzazenix" },
-                  { Icon: Linkedin, href: "https://www.linkedin.com/company/lorinzazenix" },
-                ].map(({ Icon, href }, i) => (
+                  { Icon: Facebook, href: "https://www.facebook.com/profile.php?id=61590538412946", label: "Facebook" },
+                  { Icon: Instagram, href: "https://www.instagram.com/lorinzazenix_digital.agency?igsh=MWFpdnIxdGY0MXpjOA==", label: "Instagram" },
+                  { Icon: RiTwitterXLine, href: "https://x.com/lorinzazenix", label: "X (Twitter)" },
+                  { Icon: Linkedin, href: "https://www.linkedin.com/company/lorinzazenix", label: "LinkedIn" },
+                ].map(({ Icon, href, label }, i) => (
                   <a
                     key={i}
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`Visit our ${label} page`}
                     style={{
                       width: 34, height: 34,
                       border: "1px solid rgba(127,160,196,0.4)",
